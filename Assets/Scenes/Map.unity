@@ -165,6 +165,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GameManager
   _health: 10
   cardSlots: 0
+  cardDataBse: {fileID: 0}
   _coins: 0
 --- !u!1001 &24383433
 PrefabInstance:

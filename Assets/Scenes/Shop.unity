@@ -177,7 +177,7 @@ MonoBehaviour:
     m_SelectOnDown: {fileID: 0}
     m_SelectOnLeft: {fileID: 0}
     m_SelectOnRight: {fileID: 0}
-  m_Transition: 3
+  m_Transition: 1
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
     m_HighlightedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
@@ -205,10 +205,10 @@ MonoBehaviour:
       - m_Target: {fileID: 636557565}
         m_TargetAssemblyTypeName: Code.Shop, Assembly-CSharp
         m_MethodName: NextRound
-        m_Mode: 1
+        m_Mode: 2
         m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_ObjectArgument: {fileID: 45035106}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Animator, UnityEngine
           m_IntArgument: 0
           m_FloatArgument: 0
           m_StringArgument: 
@@ -547,18 +547,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 27859b9930184e5c9628ec0deb30599e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Code.Shop
-  cardContainer: {fileID: 1094095086}
   cardPrefab: {fileID: 6830017497886656530, guid: 31f05f620adde614da3f61602bec2531, type: 3}
+  cardPackPrefab: {fileID: 1348757332775807820, guid: a9b309c2a25136848899a4f9e4488610, type: 3}
+  cardContainer: {fileID: 1094095086}
+  selectedContainer: {fileID: 620186767}
+  coinsText: {fileID: 1134453233}
+  healthText: {fileID: 921486227}
   shopSlots:
   - {fileID: 567513099}
   - {fileID: 748218952}
   - {fileID: 2011633515}
   cardPacks:
   - {fileID: 11400000, guid: 3971bc70544aa374e9be8dffb699149d, type: 2}
-  cardPackPrefab: {fileID: 1348757332775807820, guid: a9b309c2a25136848899a4f9e4488610, type: 3}
-  selectedContainer: {fileID: 620186767}
-  coinsText: {fileID: 1134453233}
-  healthText: {fileID: 921486227}
 --- !u!1001 &748218950
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1431,6 +1431,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GameManager
   _health: 10
   cardSlots: 5
+  cardDataBse: {fileID: 0}
   _coins: 0
 --- !u!4 &1850608856
 Transform:

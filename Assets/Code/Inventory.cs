@@ -211,21 +211,23 @@ namespace Code
             }
             else
             {
+                List<CardData> cards = new();
                 foreach (Card c in startCards)
                 {
-                    AddCard(c);
+                    cards.Add(new CardData(c,1));
+                    AddCard(c,1);
                 }
                 
-                GameManager.Instance.Inventory = startCards;
+                GameManager.Instance.Inventory = cards.ToArray();
             }
-            
-            GameManager.Instance.SaveGame();
         }
 
-        public bool AddCard(Card card)
+        public bool AddCard(CardData cd) => AddCard(cd.Card, cd.Level);
+        
+        public bool AddCard(Card card, int level)
         {
             InventoryCard newCard = Instantiate(cardPrefab, cardContainer);
-            newCard.Init(card);
+            newCard.Init(card, level);
             return true;
         }
     }

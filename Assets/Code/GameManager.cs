@@ -14,6 +14,7 @@ public class GameManager : MonoBehaviour
     public int Round => _round;
     [SerializeField] private int _health = 10;
     [SerializeField] private int cardSlots;
+    [SerializeField] private CardDataBase cardDataBse;
     public int CardSlots => cardSlots;
 
     public int Health
@@ -27,6 +28,7 @@ public class GameManager : MonoBehaviour
     }
     public void NextRound()
     {
+        SaveGame();
         SceneManager.LoadScene("Map");
     }
 
@@ -49,9 +51,9 @@ public class GameManager : MonoBehaviour
         }
     }
 
-    private Card[] _inventory;
+    private CardData[] _inventory;
 
-    public Card[] Inventory
+    public CardData[] Inventory
     {
         get => _inventory;
         set
@@ -75,14 +77,9 @@ public class GameManager : MonoBehaviour
             return;
         }
 
-        _inventory = new Card[0];
+        _inventory = new CardData[0];
         _instance = this;
         DontDestroyOnLoad(this.gameObject);
-    }
-
-    private void Start()
-    {
-        LoadGameFile();
     }
 
     public event Action<int> OnCoinsChange = delegate { };
@@ -95,7 +92,7 @@ public class GameManager : MonoBehaviour
         try
         {
             File.WriteAllText(filepath, JsonUtility.ToJson(new SaveData(
-                CardDataBase.instance.GetCardIDs(_inventory),
+                InventoryToSaveData(_inventory),
                 Health,
                 Coins,
                 Round
@@ -130,24 +127,59 @@ public class GameManager : MonoBehaviour
         _health = data.Health;
         _coins = data.Coins;
         _round = data.Round;
-        _inventory = CardDataBase.instance.GetCards(data.CardIds);
-        print("Loaded game with " + data.CardIds.Length+" cards");
+        _inventory = InventoryFromSaveData(data.Inventory);
+        print("Loaded game with " + data.Inventory.Length+" cards");
         return true;
     }
-    
-    public struct SaveData
+
+    private CardSaveData[] InventoryToSaveData(CardData[] inventory)
     {
-        public int[] CardIds;
+        List<CardSaveData> data = new();
+        foreach (CardData cd in inventory)
+        {
+            data.Add(new CardSaveData(cardDataBse.GetCardID(cd.Card),cd.Level));
+        }
+        return data.ToArray();
+    }
+
+    private CardData[] InventoryFromSaveData(CardSaveData[] saveData)
+    {
+        List<CardData> data = new();
+        if (saveData == null) return data.ToArray();;
+        foreach (CardSaveData csd in saveData)
+        {
+            data.Add(new CardData(cardDataBse.GetCard(csd.ID),csd.Level));
+        }
+        return data.ToArray();
+    }
+    
+    [Serializable]
+    private struct SaveData
+    {
+        public CardSaveData[] Inventory;
         public int Health;
         public int Coins;
         public int Round;
 
-        public SaveData(int[] cardsIds, int health, int coins, int round)
+        public SaveData(CardSaveData[] inventory, int health, int coins, int round)
         {
-            CardIds = cardsIds;
+            Inventory = inventory;
             Health = health;
             Coins = coins;
             Round = round;
+        }
+    }
+    
+    [Serializable]
+    private struct CardSaveData
+    {
+        public int ID;
+        public int Level;
+
+        public CardSaveData(int id, int level)
+        {
+            ID = id;
+            Level = level;
         }
     }
 

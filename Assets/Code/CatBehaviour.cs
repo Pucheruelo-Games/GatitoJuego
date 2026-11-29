@@ -22,7 +22,7 @@ namespace Code
         private List<Effect> activeEffects = new List<Effect>();
         private float _poisonTick;
 
-        public void Init(params Tile[] tiles)
+        public void Init(int level = 1, params Tile[] tiles)
         {
             var position = Vector3.zero;
             _tiles = tiles;
@@ -39,6 +39,9 @@ namespace Code
             {
                 Particles[0].Play();
             }
+
+            health = Mathf.CeilToInt(health * (1f + ((level - 1f) * 0.25f)));
+            attack.AtkMulti = 1f + ((level - 1f) * 0.25f);
         }
 
         private void FixedUpdate()

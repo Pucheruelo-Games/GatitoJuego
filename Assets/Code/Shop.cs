@@ -45,12 +45,17 @@ namespace Code
             healthText.text = health.ToString();
         }
 
+        public void NextRound(Animator animator)
+        {
+            animator.SetTrigger("Pressed");
+            NextRound();
+        }
+
         public void NextRound()
         {
-            List<Card> cards = new List<Card>();
-            foreach (InventoryCard c in _cards) cards.Add(c.Card);
+            List<CardData> cards = new List<CardData>();
+            foreach (InventoryCard c in _cards) cards.Add(new (c.Card, c.Level));
             GameManager.Instance.Inventory = cards.ToArray();
-            GameManager.Instance.SaveGame();
             StartCoroutine(NextRoundWait());
         }
 
@@ -66,7 +71,7 @@ namespace Code
             GameManager.Instance.OnHealthChange += UpdateHealthText;
             UpdateCoinsText(GameManager.Instance.Coins);
             UpdateHealthText(GameManager.Instance.Health);
-            foreach (Card card in GameManager.Instance.Inventory)
+            foreach (CardData card in GameManager.Instance.Inventory)
             {
                 AddCard(card);
             }
@@ -177,18 +182,49 @@ namespace Code
                 }
                 else if (carriedIsPlayer)
                 {
-                    StartCoroutine(MoveCardsBetweenPlayerAndSlot(_carriedCard,slot));
+                    if (slot.GetItem(out var item) &&
+                        item is InventoryCard otherCard &&
+                        otherCard.Card == _carriedCard.Card)
+                    {
+                        otherCard.Level += _carriedCard.Level;
+                        _cards.Remove(_carriedCard);
+                        _carriedCard.OnDeselected();
+                        Destroy(_carriedCard.gameObject);
+                    }
+                    else
+                    {
+                        StartCoroutine(MoveCardsBetweenPlayerAndSlot(_carriedCard,slot));
+                    }
                 }
                 else if (_carriedCardSlot)
                 {
-                    StartCoroutine(MoveCardsBetweenSlots(slot, _carriedCardSlot));
+                    if (slot.GetItem(out var item) &&
+                        item is InventoryCard otherCard &&
+                        otherCard.Card == _carriedCard.Card)
+                    {
+                        otherCard.Level += _carriedCard.Level;
+                        _carriedCardSlot.SetCard(null);
+                        _carriedCard.OnDeselected();
+                        Destroy(_carriedCard.gameObject);
+                    }
+                    else
+                    {
+                        StartCoroutine(MoveCardsBetweenSlots(slot, _carriedCardSlot));
+                    }
                 }
             }
             else if (GetPointedCard(out var otherCard, _carriedCard) && _cards.Contains(otherCard))
             {
                 if (!carriedIsPlayer && _carriedCardSlot)
                 {
-                    if (_cards.Count < GameManager.Instance.CardSlots)
+                    if (_carriedCard.Card == otherCard.Card)
+                    {
+                        otherCard.Level += _carriedCard.Level;
+                        _carriedCardSlot.SetCard(null);
+                        _carriedCard.OnDeselected();
+                        Destroy(_carriedCard.gameObject);
+                    }
+                    else if (_cards.Count < GameManager.Instance.CardSlots)
                     {
                         StartCoroutine(MoveCardAdding(_carriedCardSlot));
                     }
@@ -199,7 +235,17 @@ namespace Code
                 }
                 else if (carriedIsPlayer)
                 {
-                    StartCoroutine(MoveCardsBetweenPlayer(_carriedCard, otherCard));
+                    if (_carriedCard.Card == otherCard.Card)
+                    {
+                        otherCard.Level += _carriedCard.Level;
+                        _cards.Remove(_carriedCard);
+                        _carriedCard.OnDeselected();
+                        Destroy(_carriedCard.gameObject);
+                    }
+                    else
+                    {
+                        StartCoroutine(MoveCardsBetweenPlayer(_carriedCard, otherCard));
+                    }
                 }
             }
                 
@@ -400,11 +446,13 @@ namespace Code
             return false;
         }
         
-        public bool AddCard(Card card)
+        public bool AddCard(CardData cd) => AddCard(cd.Card, cd.Level);
+        
+        public bool AddCard(Card card, int level)
         {
             if (!card) return false;
             InventoryCard newCard = Instantiate(cardPrefab, cardContainer);
-            newCard.Init(card);
+            newCard.Init(card, level);
             _cards.Add(newCard);
             return true;
         }

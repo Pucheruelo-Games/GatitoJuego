@@ -1,11 +1,6 @@
 {
-    "CardIds": [
-        9,
-        7,
-        1,
-        8
-    ],
-    "Health": 100,
-    "Coins": 85,
-    "Round": 12
+    "Inventory": [],
+    "Health": 10,
+    "Coins": 0,
+    "Round": 1
 }

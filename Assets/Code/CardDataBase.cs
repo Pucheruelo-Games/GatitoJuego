@@ -85,7 +85,7 @@ namespace Code
     }
 
     [CreateAssetMenu(fileName = "GameData", menuName = "GameData")]
-    public class CardDataBase : ScriptableSingleton<CardDataBase>
+    public class CardDataBase : ScriptableObject
     {
         [SerializeField] private CardDictionary cardDictionary;
 
