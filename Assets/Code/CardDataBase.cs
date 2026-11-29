@@ -24,9 +24,45 @@ namespace Code
             return -1;
         }
 
+        public bool Contains(Card c)
+        {
+            foreach ((var id, var card) in Entries)
+            {
+                if (card == c) return true;
+            }
+            return false;
+        }
+        
+        public bool ContainsID(int i)
+        {
+            foreach ((var id, var card) in Entries)
+            {
+                if (id == i) return true;
+            }
+            return false;
+        }
+
+        public int[] IDs
+        {
+            get
+            {
+                List<int> ids = new();
+                foreach ((var id, var card) in Entries)
+                {
+                    ids.Add(id);
+                }
+                return ids.ToArray();
+            }
+        }
+
         public Card GetCard(int i)
         {
-            return Entries.ToList().First(c => c.ID == i).Card;
+            foreach ((var id, var card) in Entries)
+            {
+                if (id == i) return card;
+            }
+
+            return null;
         }
     }
     [Serializable]
@@ -34,6 +70,12 @@ namespace Code
     {
         public int ID;
         public Card Card;
+
+        public CardEntry(int id, Card card)
+        {
+            ID = id;
+            Card = card;
+        }
 
         public void Deconstruct(out int i, out Card card)
         {
@@ -66,6 +108,25 @@ namespace Code
                 };
             }
         }
+        
+        [ContextMenu("Update Database")]
+        public void UpdateDatabase()
+        {
+            int id = Mathf.Max(cardDictionary.IDs) + 1;
+            List<CardEntry> newCards = new();
+            foreach (string guid in AssetDatabase.FindAssets("t:Card"))
+            {
+                string path = AssetDatabase.GUIDToAssetPath(guid);
+
+                Card card = AssetDatabase.LoadAssetAtPath<Card>(path);
+                
+                if (cardDictionary.Contains(card)) continue;
+                
+                newCards.Add(new CardEntry(id, card));
+            }
+
+            cardDictionary.Entries = cardDictionary.Entries.Concat(newCards).ToArray();
+        }
 
         public int GetCardID(Card card)
         {
@@ -79,12 +140,13 @@ namespace Code
 
         public Card[] GetCards(params int[] ids)
         {
-            Card[] cards = new Card[ids.Length];
-            for (int i = 0; i < ids.Length; i++)
+            List<Card> cards = new();
+            foreach (int id in ids)
             {
-                cards[i] = cardDictionary.GetCard(ids[i]);
+                Card c = cardDictionary.GetCard(id);
+                if (c) cards.Add(c);
             }
-            return cards;
+            return cards.ToArray();
         }
 
         public int[] GetCardIDs(params Card[] cards)

@@ -78,9 +78,13 @@ public class GameManager : MonoBehaviour
         _inventory = new Card[0];
         _instance = this;
         DontDestroyOnLoad(this.gameObject);
+    }
+
+    private void Start()
+    {
         LoadGameFile();
     }
-   
+
     public event Action<int> OnCoinsChange = delegate { };
     public event Action<int> OnHealthChange = delegate {};
     

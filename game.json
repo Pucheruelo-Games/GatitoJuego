@@ -1,6 +1,8 @@
 {
-    "CardIds": [],
+    "CardIds": [
+        1
+    ],
     "Health": 100,
-    "Coins": 14,
-    "Round": 2
+    "Coins": 0,
+    "Round": 1
 }
