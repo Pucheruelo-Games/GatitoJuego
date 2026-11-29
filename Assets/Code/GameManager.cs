@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 public class GameManager : MonoBehaviour
 {
@@ -27,8 +28,14 @@ public class GameManager : MonoBehaviour
     public void NextRound()
     {
         _round++;
-        OnRoundChange.Invoke(Round);
         SaveGame();
+        SceneManager.LoadScene("Map");
+        OnRoundChange.Invoke(Round);
+    }
+
+    public void GoToShop()
+    {
+        SceneManager.LoadScene("Shop");
     }
     
     [SerializeField] private int _coins;
@@ -54,10 +61,7 @@ public class GameManager : MonoBehaviour
 
             _inventory = value;
         }
-    } 
-        
-    
-    
+    }
     
     private const string _saveFile = "game.json";
 
@@ -72,7 +76,7 @@ public class GameManager : MonoBehaviour
             return;
         }
 
-        _inventory = new Card[cardSlots];
+        _inventory = new Card[0];
         _instance = this;
         DontDestroyOnLoad(this.gameObject);
         LoadGameFile();
@@ -106,6 +110,7 @@ public class GameManager : MonoBehaviour
         string filepath = GetFilePath();
         try
         {
+            Debug.Log("Found a saved game file");
             _saveData = JsonUtility.FromJson<SaveData>(File.ReadAllText(filepath));
             return true;
         }
@@ -124,6 +129,7 @@ public class GameManager : MonoBehaviour
         _coins = data.Coins;
         _round = data.Round;
         _inventory = CardDataBase.instance.GetCards(data.CardIds);
+        print("Loaded game with " + data.CardIds.Length+" cards");
         return true;
     }
     

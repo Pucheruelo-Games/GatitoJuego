@@ -63,11 +63,6 @@ public class EnemySpawner : MonoBehaviour
         _ratonesSpawneables.Sort();
     }
 
-    private void TransicionTienda()
-    {
-        //XD
-    }
-
     private void EmpezarRonda()
     {
         _spawneados = 0;
@@ -87,9 +82,7 @@ public class EnemySpawner : MonoBehaviour
     }
     private void CambiarRonda()
     {
-        GameManager.Instance.NextRound();
-        TransicionTienda();
-        StartCoroutine(CuentaAtras());
+        GameManager.Instance.GoToShop();
     }
     private IEnumerator RondaTerminada()
     {

@@ -1,7 +1,12 @@
 {
     "CardIds": [
+        6,
+        9,
+        10,
+        1,
+        2
     ],
-    "Health": 68992,
-    "Coins": 22221,
-    "Round": 1001
+    "Health": 50,
+    "Coins": 144,
+    "Round": 16
 }

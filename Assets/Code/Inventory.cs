@@ -129,7 +129,7 @@ namespace Code
             int leftOffset = Mathf.CeilToInt((card.Width-1f)/2f);
             int rightOffset = Mathf.FloorToInt((card.Width - 1f) / 2f);
             int upOffset = Mathf.CeilToInt((card.Height-1f)/2f);
-            int downOffset = Mathf.FloorToInt((card.Width-1f)/2f);
+            int downOffset = Mathf.FloorToInt((card.Height-1f)/2f);
             
             // LEFT
             for (int i = 0; i < leftOffset; i++)

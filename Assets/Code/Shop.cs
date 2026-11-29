@@ -2,8 +2,10 @@
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
+using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.UI;
 using Random = UnityEngine.Random;
 
 namespace Code
@@ -12,23 +14,47 @@ namespace Code
     {
         [SerializeField] private RectTransform cardContainer;
         [SerializeField] private InventoryCard cardPrefab;
-        [SerializeField] private RectTransform[] packSlots;
+        [SerializeField] private ShopSlot[] shopSlots;
         [SerializeField] private CardPack[] cardPacks;
         [SerializeField] private ShopCardPack cardPackPrefab;
         [SerializeField] private RectTransform selectedContainer;
+        [SerializeField] private TMP_Text coinsText;
         private InventoryCard _selectedCard;
         private List<InventoryCard> _cards = new();
         private InventoryCard _carriedCard;
+        private ShopSlot _carriedCardSlot;
+        private bool _movingCards;
+
+
+        private void OnDestroy()
+        {
+            if (GameManager.Instance)
+                GameManager.Instance.OnCoinsChange -= UpdateCoinsText;
+        }
+
+        private void UpdateCoinsText(int coins)
+        {
+            coinsText.text = coins.ToString();
+        }
+
+        public void NextRound()
+        {
+            List<Card> cards = new List<Card>();
+            foreach (InventoryCard c in _cards) cards.Add(c.Card);
+            GameManager.Instance.Inventory = cards.ToArray();
+            GameManager.Instance.NextRound();
+        } 
 
         private void Start()
         {
-            GameManager.Instance.LoadGame();
+            GameManager.Instance.OnCoinsChange += UpdateCoinsText;
+            UpdateCoinsText(GameManager.Instance.Coins);
             foreach (Card card in GameManager.Instance.Inventory)
             {
                 AddCard(card);
             }
 
-            foreach (RectTransform slot in packSlots)
+            foreach (ShopSlot slot in shopSlots)
             {
                 var possiblePacks = cardPacks.Where(p => p.MinRound <= GameManager.Instance.Round).ToArray();
                 
@@ -39,19 +65,21 @@ namespace Code
                     selectedPack = possiblePacks[UnityEngine.Random.Range(0, possiblePacks.Length)];
                     if (Random.Range(0f, 100f) > selectedPack.Chance) 
                         selectedPack = null;
+
+                    tries--;
                 }
 
                 if (!selectedPack) selectedPack = cardPacks[0];
 
-                ShopCardPack newPack = Instantiate(cardPackPrefab, slot);
-                newPack.transform.position = slot.position;
-                newPack.Init(selectedPack);
+                slot.Init(cardPackPrefab, selectedPack);
             }
         }
 
         private void Update()
         {
-            if (GetPointedCard(out var iCard))
+            if (_movingCards) return;
+            
+            if (GetPointedCard(out var pointedCard))
             {
                 if (!_carriedCard)
                 {
@@ -60,73 +88,252 @@ namespace Code
                         _selectedCard.OnDeselected();
                     }
 
-                    if (_cards.Contains(iCard))
-                    {
-                        _selectedCard = iCard;
-                        _selectedCard.OnSelected(selectedContainer);
-                    }
+                    _selectedCard = pointedCard;
+                    _selectedCard.OnSelected(selectedContainer);
                 }
             }
             
             if (InputManager.Instance.Player.Click.WasPerformedThisFrame())
             {
-                if (iCard)
+                InventoryCard slotCard = null;
+                MonoBehaviour slotItem = null;
+                
+                if (GetPointedShopSlot(out ShopSlot pointedSlot))
                 {
-                    _carriedCard = iCard;
+                    pointedSlot.GetItem(out slotItem);
                 }
-                else if (GetPointedPack(out var pack))
+                
+                if (slotItem is InventoryCard iCard)
                 {
-                    if (pack.TryOpen(out Card card))
+                    slotCard = iCard;
+                }
+                
+                if (pointedSlot && slotCard)
+                {
+                    _carriedCard = slotCard;
+                    _carriedCardSlot = pointedSlot;
+                }
+                else if (pointedCard)
+                {
+                    _carriedCard = pointedCard;
+                }
+                else if (slotItem is ShopCardPack && pointedSlot.TryOpen(cardPrefab, out InventoryCard newCard))
+                {
+                    print(newCard.gameObject.name);
+                            
+                    if (_selectedCard)
+                        _selectedCard.OnDeselected();
+                            
+                    if (_cards.Count < GameManager.Instance.CardSlots)
                     {
-                        print($"[PACK] opened and obtain {card.DisplayName}");
-                        if (_cards.Count < GameManager.Instance.CardSlots)
-                        {
-                            AddCard(card);
-                        }
-                        else
-                        {
-                            InventoryCard newCard = Instantiate(cardPrefab, cardContainer);
-                            newCard.Init(card);
-                        }
+                        StartCoroutine(MoveCardAdding(pointedSlot));
                     }
                 }
             }
 
-            if (_carriedCard)
-            {
-                var canvasPos = InputManager.Instance.Player.Position.ReadValue<Vector2>();
+            if (!_carriedCard) return;
+            
+            var canvasPos = InputManager.Instance.Player.Position.ReadValue<Vector2>();
 
-                _carriedCard.OnCarriedUpdate(canvasPos);
+            _carriedCard.OnCarriedUpdate(canvasPos);
+
+            if (!InputManager.Instance.Player.Click.WasReleasedThisFrame()) return;
+            
+            bool carriedIsPlayer = _cards.Contains(_carriedCard);
                 
-                if (InputManager.Instance.Player.Click.WasReleasedThisFrame())
+            if (GetPointedShopSlot(out var slot))
+            {
+                if (slot == _carriedCardSlot)
                 {
-                    _carriedCard.OnDeselected();
-                    
-                    if (GetPointedShopSlot(out var slot))
+                    if (_cards.Count < GameManager.Instance.CardSlots)
                     {
-                        _carriedCard.transform.position = slot.transform.position;
-                        _carriedCard = null;
+                        StartCoroutine(MoveCardAdding(slot));
+                    }
+                }
+                else if (carriedIsPlayer)
+                {
+                    StartCoroutine(MoveCardsBetweenPlayerAndSlot(_carriedCard,slot));
+                }
+                else if (_carriedCardSlot)
+                {
+                    StartCoroutine(MoveCardsBetweenSlots(slot, _carriedCardSlot));
+                }
+            }
+            else if (GetPointedCard(out var otherCard, _carriedCard) && _cards.Contains(otherCard))
+            {
+                if (!carriedIsPlayer && _carriedCardSlot)
+                {
+                    if (_cards.Count < GameManager.Instance.CardSlots)
+                    {
+                        StartCoroutine(MoveCardAdding(_carriedCardSlot));
                     }
                     else
                     {
-                        _carriedCard = null;
+                        StartCoroutine(MoveCardsBetweenPlayerAndSlot(otherCard,_carriedCardSlot));
                     }
-                    
+                }
+                else if (carriedIsPlayer)
+                {
+                    StartCoroutine(MoveCardsBetweenPlayer(_carriedCard, otherCard));
                 }
             }
+                
+            if (!_movingCards)
+            {
+                _carriedCard.OnDeselected();
+            }
+                
+            _carriedCard = null;
+            _carriedCardSlot = null;
         }
 
-        public void MoveCard(InventoryCard card)
+        IEnumerator MoveCardAdding(ShopSlot slot)
         {
+            _movingCards = true;
+            print("[Shop] move adding");
+            InventoryCard iCard;
+
+            if (slot.GetItem(out var item) && item is InventoryCard c)
+            {
+                iCard = c;
+            }
+            else
+            {
+                _movingCards = false;
+                yield break;
+            }
             
+            Vector3 startPos = iCard.VisualPosition;
+            iCard.transform.SetParent(cardContainer);
+            Canvas.ForceUpdateCanvases();
+            LayoutRebuilder.ForceRebuildLayoutImmediate(cardContainer);
+            _cards.Add(iCard);
+            slot.SetCard(null);
+            yield return iCard.MoveVisualsFrom(startPos, 0.3f);
+            _movingCards = false;
         }
 
-        IEnumerator MoveCardCoroutine()
+        IEnumerator MoveCardsBetweenPlayerAndSlot(InventoryCard playerCard, ShopSlot slot)
         {
-            yield return null;
+            _movingCards = true;
+            print("[Shop] move between player and slot");
+            int playerCardIndex = _cards.IndexOf(playerCard);
+            if (playerCardIndex == -1)
+            {
+                _movingCards = false;
+                yield break;
+            }
+            
+            float time = 0.3f;
+
+            if (!slot.GetItem(out var item))
+            {
+                slot.SetCard(playerCard);
+                _cards.RemoveAt(playerCardIndex);
+                Vector3 startPos = playerCard.VisualPosition;
+                playerCard.OnDeselected();
+                yield return StartCoroutine(playerCard.MoveVisualsFrom(startPos, time));
+                _movingCards = false;
+                yield break;
+            }
+
+            if (item is not InventoryCard slotCard)
+            {
+                _movingCards = false;
+                yield break;
+            }
+
+            _cards[playerCardIndex] = slotCard;
+            
+            Vector3 playerStartPos = playerCard.VisualPosition;
+            Vector3 otherStartPos = slotCard.VisualPosition;
+            
+            slot.SetCard(playerCard);
+            
+            slotCard.transform.SetParent(cardContainer);
+            slotCard.transform.SetSiblingIndex(playerCardIndex);
+            
+            Canvas.ForceUpdateCanvases();
+            LayoutRebuilder.ForceRebuildLayoutImmediate(cardContainer);
+            
+            StartCoroutine(playerCard.MoveVisualsFrom(playerStartPos, time));
+            yield return StartCoroutine(slotCard.MoveVisualsFrom(otherStartPos, time));
+            
+            _movingCards = false;
         }
 
-        private static bool GetPointedCard(out InventoryCard card)
+        IEnumerator MoveCardsBetweenPlayer(InventoryCard iCard1, InventoryCard iCard2)
+        {
+            _movingCards = true;
+            print("[Shop] move between player");
+            int iCard1Index = _cards.IndexOf(iCard1);
+            int iCard2Index = _cards.IndexOf(iCard2);
+            if (iCard1Index == -1 || iCard2Index == -1)
+            {
+                _movingCards = false;
+                yield break;
+            }
+            float time = 0.3f;
+            
+            Vector3 iCard1StartPos = iCard1.VisualPosition;
+            Vector3 iCard2StartPos = iCard2.VisualPosition;
+            
+            _cards[iCard1Index] = iCard2;
+            _cards[iCard2Index] = iCard1;
+            
+            iCard1.OnDeselected();
+            iCard2.OnDeselected();
+            
+            iCard1.transform.SetSiblingIndex(iCard2Index);
+            iCard2.transform.SetSiblingIndex(iCard1Index);
+            
+            Canvas.ForceUpdateCanvases();
+            LayoutRebuilder.ForceRebuildLayoutImmediate(cardContainer);
+            
+            StartCoroutine(iCard1.MoveVisualsFrom(iCard1StartPos, time));
+            yield return StartCoroutine(iCard2.MoveVisualsFrom(iCard2StartPos, time));
+            _movingCards = false;
+        }
+
+        IEnumerator MoveCardsBetweenSlots(ShopSlot slot1, ShopSlot slot2)
+        {
+            _movingCards = true;
+            print($"[Shop] move between slots '{slot1.name}' - '{slot2.name}'");
+            InventoryCard iCard1 = null;
+            InventoryCard iCard2 = null;
+            
+            float time = 0.3f;
+            
+            if (slot1.GetItem(out var item1) && item1 is InventoryCard c1)
+            {
+                iCard1 = c1;
+            }
+            
+            if (slot2.GetItem(out var item2) && item2 is InventoryCard c2)
+            {
+                iCard2 = c2;
+            }
+            
+            Vector3? startPos1 = iCard1 ? iCard1.VisualPosition : null;
+            Vector3? startPos2 = iCard2 ? iCard2.VisualPosition : null;
+            
+            if (iCard1) iCard1.OnDeselected();
+            if (iCard2) iCard2.OnDeselected();
+            
+            slot1.SetCard(iCard2);
+            slot2.SetCard(iCard1);
+            
+            if (startPos1 != null) 
+                StartCoroutine(iCard1.MoveVisualsFrom((Vector3)startPos1, time));
+            
+            if (startPos2 != null) 
+                StartCoroutine(iCard2.MoveVisualsFrom((Vector3)startPos2, time));
+
+            yield return new WaitForSeconds(time);
+            _movingCards = false;
+        }
+
+        private static bool GetPointedCard(out InventoryCard card, params InventoryCard[] ignoredCards)
         {
             var eventData = new PointerEventData(EventSystem.current);
             eventData.position = InputManager.Instance.Player.Position.ReadValue<Vector2>();
@@ -134,8 +341,10 @@ namespace Code
             EventSystem.current.RaycastAll(eventData, result);
             foreach (var hit in result)
             {
-                print(hit.gameObject.name);
                 if (!hit.gameObject.TryGetComponent(out InventoryCard c))
+                    continue;
+                
+                if (ignoredCards.Contains(c))
                     continue;
                 
                 card = c;
@@ -146,7 +355,7 @@ namespace Code
             return false;
         }
 
-        private static bool GetPointedShopSlot(out GameObject slot)
+        private static bool GetPointedShopSlot(out ShopSlot slot)
         {
             var eventData = new PointerEventData(EventSystem.current);
             eventData.position = InputManager.Instance.Player.Position.ReadValue<Vector2>();
@@ -154,35 +363,15 @@ namespace Code
             EventSystem.current.RaycastAll(eventData, result);
             foreach (var hit in result)
             {
-                print(hit.gameObject.name);
-                if (!hit.gameObject.CompareTag("ShopSlot"))
+                if (!hit.gameObject.TryGetComponent(out ShopSlot s))
                     continue;
                 
-                slot = hit.gameObject;
+                slot = s;
+                print(slot.gameObject.name);
                 return true;
             }
 
             slot = null;
-            return false;
-        }
-        
-        private static bool GetPointedPack(out ShopCardPack cardPack)
-        {
-            var eventData = new PointerEventData(EventSystem.current);
-            eventData.position = InputManager.Instance.Player.Position.ReadValue<Vector2>();
-            List<RaycastResult> result = new();
-            EventSystem.current.RaycastAll(eventData, result);
-            foreach (var hit in result)
-            {
-                print(hit.gameObject.name);
-                if (!hit.gameObject.TryGetComponent(out ShopCardPack hittedPack))
-                    continue;
-                
-                cardPack = hittedPack;
-                return true;
-            }
-
-            cardPack = null;
             return false;
         }
         

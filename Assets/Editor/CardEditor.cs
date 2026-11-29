@@ -13,7 +13,7 @@ namespace Code
     using UnityEngine.Experimental.Rendering;
 
     [CustomEditor(typeof(Card), true)]
-    public class ItemEditor : Editor
+    public class CardEditor : Editor
     {
         public override Texture2D RenderStaticPreview(string assetPath, Object[] subAssets, int width, int height)
         {

@@ -6,7 +6,9 @@ namespace Code
     public class ShopCardPack : MonoBehaviour
     {
         [SerializeField] private Image image;
+        [SerializeField] private Animator animator;
         private CardPack _pack;
+        private bool _opened = false;
 
         public void Init(CardPack pack)
         {
@@ -17,18 +19,29 @@ namespace Code
         public bool TryOpen(out Card card)
         {
             card = null;
+            
+            if (_opened) return false;
+            
             if (GameManager.Instance.Coins < _pack.Cost) return false;
 
             GameManager.Instance.Coins -= _pack.Cost;
 
             card = _pack.GetRandomCard();
 
-            if (card)
+            if (!card) return false;
+            
+            _opened = true;
+            if (animator)
+            {
+                animator.SetTrigger("Open");
+                Destroy(gameObject, 2f);
+            }
+            else
             {
                 Destroy(this.gameObject);
             }
 
-            return card != null;
+            return true;
         }
     }
 }

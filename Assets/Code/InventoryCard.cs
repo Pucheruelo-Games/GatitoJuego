@@ -1,6 +1,6 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
-using NUnit.Framework;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -14,6 +14,7 @@ namespace Code
         [SerializeField] private TMP_Text costText;
         [SerializeField] private Image cooldownMask;
         [SerializeField] private RectTransform visualRect;
+        public Vector3 VisualPosition => visualRect.position;
         private Card _card;
         public Card Card => _card;
         private float _cooldown = 0f;
@@ -54,6 +55,24 @@ namespace Code
         public void OnCarriedUpdate(Vector2 canvasPos)
         {
             visualRect.position = canvasPos;
+        }
+
+        public IEnumerator MoveVisualsFrom(Vector3 canvasStartPos, float time)
+        {
+            visualRect.SetParent(transform);
+            visualRect.position = canvasStartPos;
+            var endPos = Vector3.zero;
+            var startPos = visualRect.localPosition;
+            float timer = 0f;
+            while (timer < time)
+            {
+                float t = Mathf.Clamp01(timer / time);
+                visualRect.localPosition = Vector3.Lerp(startPos, endPos, t);
+                yield return null;
+                timer += Time.deltaTime;
+            }
+            
+            visualRect.localPosition = endPos;
         }
 
         public void OnCarriedUpdate(Tile[] tiles, Vector2 canvasPos, PreviewHandler handler, bool drop = false)
