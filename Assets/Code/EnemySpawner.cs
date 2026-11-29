@@ -82,7 +82,7 @@ public class EnemySpawner : MonoBehaviour
     }
     private void CambiarRonda()
     {
-        GameManager.Instance.GoToShop();
+        GameManager.Instance.RoundEnd();
     }
     private IEnumerator RondaTerminada()
     {

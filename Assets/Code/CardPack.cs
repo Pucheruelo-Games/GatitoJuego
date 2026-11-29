@@ -1,6 +1,5 @@
 ﻿using System;
 using UnityEngine;
-using Random = UnityEngine.Random;
 
 namespace Code
 {
@@ -19,18 +18,25 @@ namespace Code
 
         public Card GetRandomCard()
         {
-            CardPoolEntry? selectedEntry = null;
-            int tries = 100;
-            while (selectedEntry == null && tries > 0)
+            float totalChance = 0f;
+
+            foreach (CardPoolEntry e in cardPool)
             {
-                selectedEntry = cardPool[UnityEngine.Random.Range(0, cardPool.Length)];
-                if (Random.Range(0f, 100f) > ((CardPoolEntry)selectedEntry).chance) 
-                    selectedEntry = null;
+                totalChance += e.chance;
             }
+            
+            if (totalChance <= 0f) return cardPool[0].card;
+            
+            float random = UnityEngine.Random.Range(0f, totalChance);
 
-            if (selectedEntry == null) selectedEntry = cardPool[0];
-
-            return ((CardPoolEntry)selectedEntry).card;
+            foreach (CardPoolEntry e in cardPool)
+            {
+                random -= e.chance;
+                
+                if (random <= 0f) return e.card;
+            }
+            
+            return cardPool[0].card;
         }
         
         [Serializable]

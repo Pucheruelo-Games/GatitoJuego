@@ -8,7 +8,19 @@ namespace Code
         [SerializeField] private Image image;
         [SerializeField] private Animator animator;
         private CardPack _pack;
+        public CardPack Pack => _pack;
         private bool _opened = false;
+        private bool _purchasable = false;
+
+        public bool Purchasable
+        {
+            get => _purchasable;
+            set
+            {
+                animator.SetBool("Locked",!value);
+                _purchasable = value;
+            }  
+        }
 
         public void Init(CardPack pack)
         {
@@ -21,10 +33,6 @@ namespace Code
             card = null;
             
             if (_opened) return false;
-            
-            if (GameManager.Instance.Coins < _pack.Cost) return false;
-
-            GameManager.Instance.Coins -= _pack.Cost;
 
             card = _pack.GetRandomCard();
 

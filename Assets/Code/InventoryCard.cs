@@ -19,6 +19,7 @@ namespace Code
         public Card Card => _card;
         private float _cooldown = 0f;
         private Vector2 _visualsStartPosition;
+        private int _level;
 
         public void Init(Card card)
         {

@@ -21,7 +21,6 @@ namespace Code
         {
             GameManager.Instance.OnHealthChange += ActualizarVida;
             GameManager.Instance.OnCoinsChange += ActualizarMonedas;
-            GameManager.Instance.OnRoundChange += ActualizarRonda;
             _roundManager.CuentaCambio += CuentaAtras;
             _roundManager.RatonMuerto += ActualizarBarraEnemigos;
             _roundManager.TotalRatones += ObtenerEnemigosRonda;
@@ -33,7 +32,6 @@ namespace Code
         {
             GameManager.Instance.OnHealthChange -= ActualizarVida;
             GameManager.Instance.OnCoinsChange -= ActualizarMonedas;
-            GameManager.Instance.OnRoundChange -= ActualizarRonda;
             _roundManager.CuentaCambio -= CuentaAtras;
             _roundManager.RatonMuerto -= ActualizarBarraEnemigos;
             _roundManager.TotalRatones -= ObtenerEnemigosRonda;

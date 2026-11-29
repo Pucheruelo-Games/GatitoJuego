@@ -27,14 +27,13 @@ public class GameManager : MonoBehaviour
     }
     public void NextRound()
     {
-        _round++;
-        SaveGame();
         SceneManager.LoadScene("Map");
-        OnRoundChange.Invoke(Round);
     }
 
-    public void GoToShop()
+    public void RoundEnd()
     {
+        _round++;
+        SaveGame();
         SceneManager.LoadScene("Shop");
     }
     
@@ -83,7 +82,6 @@ public class GameManager : MonoBehaviour
     }
    
     public event Action<int> OnCoinsChange = delegate { };
-    public event Action<int> OnRoundChange = delegate { };
     public event Action<int> OnHealthChange = delegate {};
     
     public void SaveGame()

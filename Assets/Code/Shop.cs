@@ -12,13 +12,14 @@ namespace Code
 {
     public class Shop : MonoBehaviour
     {
-        [SerializeField] private RectTransform cardContainer;
         [SerializeField] private InventoryCard cardPrefab;
-        [SerializeField] private ShopSlot[] shopSlots;
-        [SerializeField] private CardPack[] cardPacks;
         [SerializeField] private ShopCardPack cardPackPrefab;
+        [SerializeField] private RectTransform cardContainer;
         [SerializeField] private RectTransform selectedContainer;
         [SerializeField] private TMP_Text coinsText;
+        [SerializeField] private TMP_Text healthText;
+        [SerializeField] private ShopSlot[] shopSlots;
+        [SerializeField] private CardPack[] cardPacks;
         private InventoryCard _selectedCard;
         private List<InventoryCard> _cards = new();
         private InventoryCard _carriedCard;
@@ -28,13 +29,20 @@ namespace Code
 
         private void OnDestroy()
         {
-            if (GameManager.Instance)
-                GameManager.Instance.OnCoinsChange -= UpdateCoinsText;
+            if (!GameManager.Instance) return;
+            
+            GameManager.Instance.OnCoinsChange -= UpdateCoinsText;
+            GameManager.Instance.OnHealthChange -= UpdateHealthText;
         }
 
         private void UpdateCoinsText(int coins)
         {
             coinsText.text = coins.ToString();
+        }
+        
+        private void UpdateHealthText(int health)
+        {
+            healthText.text = health.ToString();
         }
 
         public void NextRound()
@@ -42,13 +50,22 @@ namespace Code
             List<Card> cards = new List<Card>();
             foreach (InventoryCard c in _cards) cards.Add(c.Card);
             GameManager.Instance.Inventory = cards.ToArray();
+            GameManager.Instance.SaveGame();
+            StartCoroutine(NextRoundWait());
+        }
+
+        IEnumerator NextRoundWait()
+        {
+            yield return new WaitForSeconds(1f);
             GameManager.Instance.NextRound();
-        } 
+        }
 
         private void Start()
         {
             GameManager.Instance.OnCoinsChange += UpdateCoinsText;
+            GameManager.Instance.OnHealthChange += UpdateHealthText;
             UpdateCoinsText(GameManager.Instance.Coins);
+            UpdateHealthText(GameManager.Instance.Health);
             foreach (Card card in GameManager.Instance.Inventory)
             {
                 AddCard(card);
@@ -56,23 +73,31 @@ namespace Code
 
             foreach (ShopSlot slot in shopSlots)
             {
-                var possiblePacks = cardPacks.Where(p => p.MinRound <= GameManager.Instance.Round).ToArray();
-                
-                CardPack selectedPack = null;
-                int tries = 100;
-                while (!selectedPack && tries > 0)
-                {
-                    selectedPack = possiblePacks[UnityEngine.Random.Range(0, possiblePacks.Length)];
-                    if (Random.Range(0f, 100f) > selectedPack.Chance) 
-                        selectedPack = null;
-
-                    tries--;
-                }
-
-                if (!selectedPack) selectedPack = cardPacks[0];
-
-                slot.Init(cardPackPrefab, selectedPack);
+                slot.Init(cardPackPrefab, GetRandomPack());
             }
+        }
+        
+        public CardPack GetRandomPack()
+        {
+            float totalChance = 0f;
+
+            foreach (CardPack p in cardPacks)
+            {
+                totalChance += p.Chance;
+            }
+            
+            if (totalChance <= 0f) return cardPacks[0];
+            
+            float random = UnityEngine.Random.Range(0f, totalChance);
+
+            foreach (CardPack p in cardPacks)
+            {
+                random -= p.Chance;
+
+                if (random <= 0f) return p;
+            }
+            
+            return cardPacks[0];
         }
 
         private void Update()
