@@ -7,7 +7,7 @@ using Random = UnityEngine.Random;
 
 public class RandomAttack : Attack
 {
-    [SerializeField] private GameObject[] projectiles;
+    [SerializeField] private Attack[] attacks;
     [SerializeField] private Vector2 direction;
     [SerializeField] private Transform origin;
     [SerializeField] protected VisualEffect[] Particles;
@@ -28,7 +28,7 @@ public class RandomAttack : Attack
 
     public override void Perform()
     {
-        GameObject newProjectile = null;
+        Projectile newProjectile = null;
         int rand = Random.Range(0, 100);
         if (rand <= 45) newProjectile = Instantiate(projectiles[0]);
         else if(rand <=90) newProjectile = Instantiate(projectiles[1]);

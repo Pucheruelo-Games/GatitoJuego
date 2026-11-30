@@ -1,39 +1,45 @@
+using System.Collections;
 using Code;
 using System.Collections.Generic;
 using UnityEngine;
 
 namespace Code
 {
-    public class LaserProjectile : MonoBehaviour
+    public class LaserProjectile : Projectile
     {
-        [SerializeField] private int damage;
-        [SerializeField] private float velocity;
-        [SerializeField] private float range;
-        public int Damage => damage;
-        public float Range => range;
-        [SerializeField] private Rigidbody2D rigidbody2D;
-        private Vector2 _initialPosition;
-        private Vector2 _direction;
-        private AttackTag _targetTag;
-        private HashSet<IDamageable> damagedTargets;
-        public void Init(Vector2 direction, AttackTag targetTag, HashSet<IDamageable> damageds)
+        [SerializeField] private int length = 0;
+        private HashSet<IDamageable> _damagedTargets;
+        public void OnInit()
         {
-            _direction = direction;
-            _targetTag = targetTag;
-            damagedTargets = damageds;
+            if (length > 0) StartCoroutine(Laser());
+            _damagedTargets = new HashSet<IDamageable>();
+        }
+        
+        
+        private IEnumerator Laser()
+        {
+            HashSet<IDamageable> damagedTargets = new HashSet<IDamageable>();
+            for (int i = 0; i < length; i++)
+            {
+                var newProjectile = Instantiate(this);
+                newProjectile.transform.position = InitialPosition;
+                newProjectile._damagedTargets = _damagedTargets;
+                yield return new WaitForSeconds(0.1f);
+            }
+            
         }
 
         private void FixedUpdate()
         {
-            rigidbody2D.linearVelocity = velocity * _direction;
-            if (Vector2.Distance(transform.position, _initialPosition) >= range) Despawn();
+            Rigidbody2D.linearVelocity = Velocity * Direction;
+            if (Vector2.Distance(transform.position, InitialPosition) >= Range) Despawn();
         }
         private void OnTriggerEnter2D(Collider2D other)
         {
             if (!other.TryGetComponent(out IDamageable damageable)) return;
-            if (damageable.AttackTag != _targetTag) return;
-            if(!damagedTargets.Add(damageable)) return;
-            damageable.TakeDamage(damage);
+            if (damageable.AttackTag != TargetTag) return;
+            if(!_damagedTargets.Add(damageable)) return;
+            damageable.TakeDamage(Damage);
         }
 
         private void Despawn()

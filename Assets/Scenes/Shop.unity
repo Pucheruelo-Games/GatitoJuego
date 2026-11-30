@@ -282,38 +282,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 636557564}
     m_Modifications:
-    - target: {fileID: 2100593090429181581, guid: 7c1e4ef4540576c4496be007f0e57fcd, type: 3}
-      propertyPath: m_AnchorMax.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2100593090429181581, guid: 7c1e4ef4540576c4496be007f0e57fcd, type: 3}
-      propertyPath: m_AnchorMin.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2100593090429181581, guid: 7c1e4ef4540576c4496be007f0e57fcd, type: 3}
-      propertyPath: m_AnchoredPosition.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2100593090429181581, guid: 7c1e4ef4540576c4496be007f0e57fcd, type: 3}
-      propertyPath: m_AnchoredPosition.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4345672984168151058, guid: 7c1e4ef4540576c4496be007f0e57fcd, type: 3}
-      propertyPath: m_AnchorMax.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4345672984168151058, guid: 7c1e4ef4540576c4496be007f0e57fcd, type: 3}
-      propertyPath: m_AnchorMin.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4345672984168151058, guid: 7c1e4ef4540576c4496be007f0e57fcd, type: 3}
-      propertyPath: m_AnchoredPosition.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4345672984168151058, guid: 7c1e4ef4540576c4496be007f0e57fcd, type: 3}
-      propertyPath: m_AnchoredPosition.y
-      value: 0
-      objectReference: {fileID: 0}
     - target: {fileID: 5726133570813967558, guid: 7c1e4ef4540576c4496be007f0e57fcd, type: 3}
       propertyPath: m_Pivot.x
       value: 0.5
@@ -398,9 +366,17 @@ PrefabInstance:
       propertyPath: m_Name
       value: PauseMenu
       objectReference: {fileID: 0}
-    - target: {fileID: 7049791789692502750, guid: 7c1e4ef4540576c4496be007f0e57fcd, type: 3}
-      propertyPath: m_IsActive
-      value: 0
+    - target: {fileID: 8847690263738954650, guid: 7c1e4ef4540576c4496be007f0e57fcd, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Target
+      value: 
+      objectReference: {fileID: 636557565}
+    - target: {fileID: 8847690263738954650, guid: 7c1e4ef4540576c4496be007f0e57fcd, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_MethodName
+      value: SaveReturn
+      objectReference: {fileID: 0}
+    - target: {fileID: 8847690263738954650, guid: 7c1e4ef4540576c4496be007f0e57fcd, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_TargetAssemblyTypeName
+      value: Code.Shop, Assembly-CSharp
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

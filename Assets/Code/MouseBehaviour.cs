@@ -31,7 +31,7 @@ namespace Code
         private void Awake()
         {
             health *= (1f + (0.035f * (GameManager.Instance.Round-1)));
-            attack.AtkMulti *= (1f + (0.035f * (GameManager.Instance.Round - 1)));
+            attack.AttackMultiplier *= (1f + (0.035f * (GameManager.Instance.Round - 1)));
         }
         public void TakeDamage(int damage, Effect[] effects = null)
         {
@@ -125,22 +125,29 @@ namespace Code
             }
         }
 
-        private void Die()
+        public void Kill(bool giveReward = true) => Die(giveReward);
+        
+        private void Die(bool giveReward = true)
         {
             if (animator) animator.SetTrigger("Dead");
             _dead = true;
             OnDeath?.Invoke();
-            GameManager.Instance.Coins += reward;
-            if (coinsPref)
+            
+            if (giveReward)
             {
-                GameObject coin = Instantiate(coinsPref,transform.position, Quaternion.identity);
-                if(coin.TryGetComponent<Rigidbody2D>(out Rigidbody2D rbC))
+                GameManager.Instance.Coins += reward;
+                if (coinsPref)
                 {
-                    rbC.AddForceY(2.5f, ForceMode2D.Impulse);
+                    GameObject coin = Instantiate(coinsPref,transform.position, Quaternion.identity);
+                    if(coin.TryGetComponent<Rigidbody2D>(out Rigidbody2D rbC))
+                    {
+                        rbC.AddForceY(2.5f, ForceMode2D.Impulse);
+                    }
+                    coin.GetComponentInChildren<TextMeshPro>().text = "+" + reward;
+                    Destroy(coin, 0.5f);
                 }
-                coin.GetComponentInChildren<TextMeshPro>().text = "+" + reward;
-                Destroy(coin, 0.5f);
             }
+            
             if (animator)
             {
                 Destroy(GetComponent<Collider2D>()); 

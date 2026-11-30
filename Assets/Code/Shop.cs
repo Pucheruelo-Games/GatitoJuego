@@ -45,6 +45,15 @@ namespace Code
             healthText.text = health.ToString();
         }
 
+        public void SaveReturn()
+        {
+            List<CardData> cards = new List<CardData>();
+            foreach (InventoryCard c in _cards) cards.Add(new (c.Card, c.Level));
+            GameManager.Instance.Inventory = cards.ToArray();
+            GameManager.Instance.SaveGame();
+            GameManager.Instance.Return();
+        }
+
         public void NextRound(Animator animator)
         {
             animator.SetTrigger("Pressed");

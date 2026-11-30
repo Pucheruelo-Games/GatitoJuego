@@ -14,6 +14,7 @@ namespace Code
         [SerializeField] private float range;
         [SerializeField] private float ExplosionRadius;
         [SerializeField] protected VisualEffect[] Particles;
+        [SerializeField] private bool selfDestruct = false;
 
         
         public override bool IsEnemyInRange(out IDamageable target)
@@ -44,10 +45,15 @@ namespace Code
             {
                 Particles[0].Play();
             }
-            if (this.TryGetComponent(out MouseBehaviour mouseBehaviour))
+
+            if (selfDestruct)
             {
-                mouseBehaviour.TakeDamage(999999);
+                if (this.TryGetComponent(out MouseBehaviour mouseBehaviour))
+                {
+                    mouseBehaviour.Kill(false);
+                }
             }
+            
                 
         }
         private void OnDrawGizmos()

@@ -22,7 +22,6 @@ public class GameManager : MonoBehaviour
     private int _startHealth;
     private int _startCoins;
     private int _startRound;
-    private bool _inShop = false;
     public int HighRound => _saveData == null ? 0 : Mathf.Max(Round, ((SaveData)_saveData).HighRound);
 
     public int Health
@@ -41,7 +40,6 @@ public class GameManager : MonoBehaviour
     }
     public void NextRound()
     {
-        _inShop = false;
         SaveGame();
         Resume();
         SceneManager.LoadScene("Map");
@@ -49,7 +47,6 @@ public class GameManager : MonoBehaviour
 
     public void RoundEnd()
     {
-        _inShop = true;
         _round++;
         SaveGame();
         Resume();
@@ -58,7 +55,6 @@ public class GameManager : MonoBehaviour
 
     public void Return()
     {
-        _inShop = false;
         Resume();
         SceneManager.LoadScene("MainMenu");
     }
@@ -129,7 +125,7 @@ public class GameManager : MonoBehaviour
         LoadGameFile();
         string filepath = GetFilePath();
 
-        _saveData = new SaveData(InventoryToSaveData(_inventory), Health, Coins, Round, HighRound, _inShop);
+        _saveData = new SaveData(InventoryToSaveData(_inventory), Health, Coins, Round, HighRound);
         
         try
         {
@@ -174,9 +170,7 @@ public class GameManager : MonoBehaviour
         _coins = data.Coins;
         _round = data.Round;
         _inventory = InventoryFromSaveData(data.Inventory);
-        _inShop = data.InShop;
-        if (_inShop) SceneManager.LoadScene("Shop");
-        else  SceneManager.LoadScene("Map");
+        SceneManager.LoadScene("Map");
         print("Loaded game with " + data.Inventory.Length+" cards");
         
         return true;
@@ -211,16 +205,14 @@ public class GameManager : MonoBehaviour
         public int Coins;
         public int Round;
         public int HighRound;
-        public bool InShop;
 
-        public SaveData(CardSaveData[] inventory, int health, int coins, int round, int hi, bool inShop)
+        public SaveData(CardSaveData[] inventory, int health, int coins, int round, int hi)
         {
             Inventory = inventory;
             Health = health;
             Coins = coins;
             Round = round;
             HighRound = hi;
-            InShop = inShop;
         }
     }
     

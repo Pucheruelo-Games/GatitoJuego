@@ -41,7 +41,7 @@ namespace Code
             }
 
             health = Mathf.CeilToInt(health * (1f + ((level - 1f) * 0.25f)));
-            attack.AtkMulti = 1f + ((level - 1f) * 0.25f);
+            attack.AttackMultiplier = 1f + ((level - 1f) * 0.25f);
         }
 
         private void FixedUpdate()

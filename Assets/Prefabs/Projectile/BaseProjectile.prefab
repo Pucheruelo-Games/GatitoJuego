@@ -81,7 +81,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: -7154950045172618049, guid: c65abda17dcabe24bb11dc4c3e08727e, type: 3}
+  m_Sprite: {fileID: -5383671415335508278, guid: 18329a88196a87146b7a453ed7dc0fda, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -141,6 +141,7 @@ MonoBehaviour:
   damage: 0
   velocity: 0
   range: 0
+  effects: []
   rigidbody2D: {fileID: 0}
 --- !u!61 &4692912786222150708
 BoxCollider2D:
