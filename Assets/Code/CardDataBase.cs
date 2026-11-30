@@ -89,7 +89,7 @@ namespace Code
     {
         [SerializeField] private CardDictionary cardDictionary;
 
-        [ContextMenu("LoadCards")]
+        [ContextMenu("Create Database")]
         private void LoadCards()
         {
             List<Card> newCards = new();
