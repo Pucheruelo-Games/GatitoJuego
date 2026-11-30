@@ -1,4 +1,5 @@
 using System;
+using TMPro;
 using Unity.VectorGraphics;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -7,24 +8,29 @@ using UnityEngine.UI;
 public class UIMenuManager : MonoBehaviour
 {
     [SerializeField] private Button loadGameButton;
+    [SerializeField] private TMP_Text highRoundText;
 
     private void Start()
     {
-        if (!GameManager.Instance.LoadGameFile())
+        highRoundText.text = "";
+        loadGameButton.gameObject.SetActive(false);
+        
+        if (GameManager.Instance.LoadGameFile() && GameManager.Instance.HasSavedGame)
         {
-            loadGameButton.gameObject.SetActive(false);
+            loadGameButton.gameObject.SetActive(true);
+            
+            if (GameManager.Instance.HighRound > 0)
+                highRoundText.text = "HI " + GameManager.Instance.HighRound;
         }
     }
 
     public void StartNewGame()
     {
-        SceneManager.LoadScene("Map");
+        GameManager.Instance.NewGame();
     }
     public void LoadGame()
     {
-        if (!GameManager.Instance || !GameManager.Instance.HasSavedGame) return;
         GameManager.Instance.LoadGame();
-        SceneManager.LoadScene("Map");
     }
     public void ExitGame()
     {

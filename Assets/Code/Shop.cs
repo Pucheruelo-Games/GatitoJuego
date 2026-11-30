@@ -108,6 +108,7 @@ namespace Code
         private void Update()
         {
             if (_movingCards) return;
+            if (GameManager.Instance.Paused) return;
             
             if (GetPointedCard(out var pointedCard))
             {

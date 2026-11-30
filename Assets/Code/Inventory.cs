@@ -5,6 +5,7 @@ using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
+using UnityEngine.UI;
 
 namespace Code
 {
@@ -46,6 +47,8 @@ namespace Code
 
         private void Update()
         {
+            if (GameManager.Instance.Paused) return;
+            
             if (GetPointedCard(out var card))
             {
                 if (!_carriedCard)
@@ -98,6 +101,7 @@ namespace Code
         
         private Tile[] GetSelectedTiles(Vector2 worldPos, Card card)
         {
+            if (!_carriedCard && AreButtonPointed()) return null;
             foreach (var hit in Physics2D.OverlapBoxAll(worldPos, Vector2.one * 0.1f, 0, _tileLayerMask))
             {
                 if (!hit.TryGetComponent(out Tile tile)) continue;
@@ -181,6 +185,24 @@ namespace Code
             }
 
             return tileList.ToArray();
+        }
+
+        private static bool AreButtonPointed()
+        {
+            var eventData = new PointerEventData(EventSystem.current);
+            eventData.position = InputManager.Instance.Player.Position.ReadValue<Vector2>();
+            List<RaycastResult> result = new();
+            EventSystem.current.RaycastAll(eventData, result);
+            foreach (var hit in result)
+            {
+                print(hit.gameObject.name);
+                if (!hit.gameObject.TryGetComponent(out Button b))
+                    continue;
+                
+                return true;
+            }
+            
+            return false;
         }
         
         private static bool GetPointedCard(out InventoryCard card)

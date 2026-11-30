@@ -16,27 +16,51 @@ public class GameManager : MonoBehaviour
     [SerializeField] private int cardSlots;
     [SerializeField] private CardDataBase cardDataBse;
     public int CardSlots => cardSlots;
+    private bool _paused = false;
+    public bool Paused => _paused;
+    
+    private int _startHealth;
+    private int _startCoins;
+    private int _startRound;
+    private bool _inShop = false;
+    public int HighRound => _saveData == null ? 0 : Mathf.Max(Round, ((SaveData)_saveData).HighRound);
 
     public int Health
     {
         get => _health;
         set
         {
-            _health = value;
+            if (_health <= 0) return;
+            _health = value < 0 ? 0 : value;
             OnHealthChange.Invoke(_health);
+            if (_health <= 0)
+            {
+                SaveGame();
+            }
         }
     }
     public void NextRound()
     {
+        _inShop = false;
         SaveGame();
+        Resume();
         SceneManager.LoadScene("Map");
     }
 
     public void RoundEnd()
     {
+        _inShop = true;
         _round++;
         SaveGame();
+        Resume();
         SceneManager.LoadScene("Shop");
+    }
+
+    public void Return()
+    {
+        _inShop = false;
+        Resume();
+        SceneManager.LoadScene("MainMenu");
     }
     
     [SerializeField] private int _coins;
@@ -49,6 +73,18 @@ public class GameManager : MonoBehaviour
             _coins = value;
             OnCoinsChange.Invoke(_coins);
         }
+    }
+
+    public void Pause()
+    {
+        Time.timeScale = 0;
+        _paused = true;
+    }
+
+    public void Resume()
+    {
+        Time.timeScale = 1;
+        _paused = false;
     }
 
     private CardData[] _inventory;
@@ -67,7 +103,7 @@ public class GameManager : MonoBehaviour
     private const string _saveFile = "game.json";
 
     private SaveData? _saveData = null;
-    public bool HasSavedGame => _saveData != null;
+    public bool HasSavedGame => _saveData != null && ((SaveData)_saveData).Health > 0;
     
     private void Awake()
     {
@@ -77,9 +113,12 @@ public class GameManager : MonoBehaviour
             return;
         }
 
-        _inventory = new CardData[0];
+        _inventory = new CardData[]{};
         _instance = this;
         DontDestroyOnLoad(this.gameObject);
+        _startHealth = Health;
+        _startCoins = Coins;
+        _startRound = Round;
     }
 
     public event Action<int> OnCoinsChange = delegate { };
@@ -87,16 +126,14 @@ public class GameManager : MonoBehaviour
     
     public void SaveGame()
     {
+        LoadGameFile();
         string filepath = GetFilePath();
 
+        _saveData = new SaveData(InventoryToSaveData(_inventory), Health, Coins, Round, HighRound, _inShop);
+        
         try
         {
-            File.WriteAllText(filepath, JsonUtility.ToJson(new SaveData(
-                InventoryToSaveData(_inventory),
-                Health,
-                Coins,
-                Round
-                ), true));
+            File.WriteAllText(filepath, JsonUtility.ToJson(_saveData, true));
         }
         catch (Exception e)
         {
@@ -120,6 +157,15 @@ public class GameManager : MonoBehaviour
         }
     }
 
+    public void NewGame()
+    {
+        _health = _startHealth;
+        _coins = _startCoins;
+        _round = _startRound;
+        _inventory = new CardData[]{};
+        SceneManager.LoadScene("Map");
+    }
+
     public bool LoadGame()
     {
         if (_saveData == null) return false;
@@ -128,7 +174,11 @@ public class GameManager : MonoBehaviour
         _coins = data.Coins;
         _round = data.Round;
         _inventory = InventoryFromSaveData(data.Inventory);
+        _inShop = data.InShop;
+        if (_inShop) SceneManager.LoadScene("Shop");
+        else  SceneManager.LoadScene("Map");
         print("Loaded game with " + data.Inventory.Length+" cards");
+        
         return true;
     }
 
@@ -160,13 +210,17 @@ public class GameManager : MonoBehaviour
         public int Health;
         public int Coins;
         public int Round;
+        public int HighRound;
+        public bool InShop;
 
-        public SaveData(CardSaveData[] inventory, int health, int coins, int round)
+        public SaveData(CardSaveData[] inventory, int health, int coins, int round, int hi, bool inShop)
         {
             Inventory = inventory;
             Health = health;
             Coins = coins;
             Round = round;
+            HighRound = hi;
+            InShop = inShop;
         }
     }
     

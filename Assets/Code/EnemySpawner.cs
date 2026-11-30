@@ -18,6 +18,7 @@ public class EnemySpawner : MonoBehaviour
     private int _ronda;
     public Action<string> CuentaCambio;
     public Action<int> TotalRatones;
+    [SerializeField] private PauseMenu pauseMenu;
 
     public Action<int> RatonMuerto;
     int _enemRonda = 6;
@@ -82,7 +83,7 @@ public class EnemySpawner : MonoBehaviour
     }
     private void CambiarRonda()
     {
-        GameManager.Instance.RoundEnd();
+        pauseMenu.RoundEndVictory();
     }
     private IEnumerator RondaTerminada()
     {
