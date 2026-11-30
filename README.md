@@ -33,9 +33,37 @@
 - Sistema de tiles (Code/Tile)
     - Hay un ContextMenu que hace que se detecte todas las tiles alrededor de la selecionada, automatizando el proceso de ver las tiles adyacentes
     - Cada una detecta que torre tienen puesta
- 
-## Uso de LLMs:
-- Se ha usado sobretodo para buscar informacion de como hacer ciertas cosas concretas (el context menu, el cerrar el juego en unity
-- En EnemySpawner, de la linea 75 a la 77, estaba hecho principalmente de una forma que spawneaba todas sin casi diferencia de spawn, entonces spawneaban todas muy rapidas, haciendo las rondas mucho mas dificiles, se pregunto de como se podria hacer mejor
+- Menú de pausa
+    - Permite pausar el juego y volver al menú inicial en cualquier momento guardando también tu inventario si te sales estando en la tienda
+    - pone la escala de tiempo a cero y cambia un boolean de pausado en el GameManager para otros casos que no funcionan con la escala de tiempo
+    - Este mismo menú se ha usado para la victoria y para la derrota (reutilizable)
+- Sistema de previews cartas
+    - Se usa la clase llamada PreviewHandler.cs que genera un preview a partir de datos dados en el Init y después una preview concreta llamando a la función especifica (circle,square,cat)
+    - Los datos del preview se limpian con ReleasePreview que se llama cuando se deja de mostrar el preview
+    - Los SO de los hechizos SpellCard.cs usan SerializeReference con una clase abstracta "PreviewConfig" que define que preview usara cada hechizo, muy customizable desde el editor
+    - PreviewConfig tiene un enum que en cada OnValidate si el enum ha cambiado instancia un CirclePreviewConfig o un SquarePreviewConfig que son clases hijas de PreviewConfig y la asigna al preview del hechizo
+    - PreviewConfig permite que desde el inspector puedas poner los valores que tocan tanto si es circle el radius o si es square el width y el height
+- Sistema de tienda
+    - La escena Shop, el script Shop.cs, ShopSlot.cs, ShopCardPack.cs y el SO CardPack. Se encargan de gestionar la tienda
+    - En la tienda aparecen sobres que puedes abrir y te tocan cartas en base a una loot table definida en el SO
+    - Se puede arrastrar cartas para: moverlas entre slots, intercambiarlas de posición o para combinarlas y subirlas de nivel si se trata de una carta repetida
+    - Se permite intencionalmente tener cartas repetidas, como estrategia para poder colocar una misma carta en menos tiempo
+    - La campanilla de mesa te permite pasar a la siguiente ronda
+    - Se reutiliza InventoryCard.cs pero llamando a diferentes metodos aunque algunos metodos se reutilizan (OnSelected,OnDeselected,Init)
+- Guardado de partida (referencias a SO)
+    - Se utiliza el SO CardDataBase.cs para guardar la referencia a todos los SO de Card.cs asignandoles un ID que es el que luego se guarda en game.json
+    - El SO tiene dos metodos para rellenar facilmente la lista de cartas e IDs "LoadCards" asigna todo automaticamente y "UpdateDatabase" que busca y añade cartas nuevas sin modificar IDs antiguos
+- Inventario en escena Map
+    - Inventory.cs y InventoryCard.cs se encargan de gestionar la colocación de cartas, cooldown, precio y generar previews de las cartas
+    - Se usa un layer para detectar exclusivamente los Tile.cs de Map
+## Uso de LLMs y Codigo Externo:
+- Se ha usado LLMs sobretodo para buscar informacion de como hacer ciertas cosas concretas (el context menu, el cerrar el juego en unity
+- En EnemySpawner, de la linea 75 a la 77, estaba hecho principalmente de una forma que spawneaba todas sin casi diferencia de spawn, entonces spawneaban todas muy rapidas, haciendo las rondas mucho mas dificiles, se pregunto a un LLM de como se podria hacer mejor
+- [ContextMenu("")] Esta etiqueta la descubrimos con una consulta a un LLM, resulta muy útil y lo hemos utilizado en varias funciones de automatización alrededor del proyecto, sirve para que al hacer click derecho sobre un GameObject o SO te permita llamar a funciones de codigo: rellenar la base de datos de cartas, buscar el behaviour de un gato, etc.
+- [SerializeReference] Esta etiqueta la descubrimos con una consulta a un LLM, le preguntamos como hacer para poder escoger entre varias previews que no tienen porque tener las mismas variables, con esta etiqueta se pueden serializar clases abstractas con las que pueden cambiar las variables que tienen
+- Las loot tables de sobres Shop.cs GetRandomPack(), cartas de los sobres CardPack.cs e incluso del random attack RandomAttack.cs, al principio usabamos un bucle while la carta o item es null y dentro del bucle solo seteabamos el item si se cumplia que su probabilidad era mayor a la de un número aleatorio generado del 0 al 100. Le preguntamos a un LLM si habia una fórmula mejor, la entendimos y la aplicamos, consiste en un sistema de pesos cada item de la loot table tiene un peso se suman los pesos de todos los items y se genera un numero aleatorio entre 0 y la suma luego a ese número aleatorio se va restando por cada item y cuando llega a 0 ese es el item elegido, funciona porque los items con más peso tienen mayor probabilidad de llevar el número aleatorio a 0
+- El codigo de Assets/Editor es identico al del platformer con el Editor de los Items pero con alguna modificación hecha por nosotros para encuadrar mejor a las cartas
+- Este codigo "Canvas.ForceUpdateCanvases(); LayoutRebuilder.ForceRebuildLayoutImmediate(cardContainer);" que aparece repetidas veces en Shop.cs fue descubierto mediante consultas a LLMs, consultamos por problemas con las animaciones/transiciones de movimientos de las cartas, los layout groups del canvas no actualizaba la posición hasta el siguiente frame, en un principio ya tuvimos eso en cuenta y usamos un yield return null pero hacia que la carta apareciera ya colocada durante un frame antes de hacer la animación de colocarse, gracias a estas dos funciones se actualiza en el mismo frame la posición y la animación se ve correctamente
+- SetSiblingIndex() esta función fue descubierta en una consulta a un LLM mientras se investigaba como hacer la gestión de cartas en el inventario, simplemente coloca el objeto en una posición especifica dentro de la jerarquia
 
 
