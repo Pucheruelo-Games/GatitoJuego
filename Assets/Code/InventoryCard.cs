@@ -125,7 +125,7 @@ namespace Code
                 else if (_card is SpellCard spellCard)
                 {
                     var spell = Instantiate(spellCard.Spell);
-                    spell.Cast(tiles);
+                    spell.Cast(_level, tiles);
                 }
                 GameManager.Instance.Coins -= _card.Cost;
                 _cooldown = _card.Cooldown;

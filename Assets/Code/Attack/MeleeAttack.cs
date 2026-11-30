@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Code
@@ -10,6 +11,18 @@ namespace Code
         [SerializeField] private Transform origin;
         [SerializeField] private float range;
         [SerializeField] private Effect[] effects;
+
+        public override void Init(float multiplier)
+        {
+            AttackMultiplier = multiplier;
+            foreach (Effect e in effects)
+            {
+                if (e.effectType != EffectType.Poison) 
+                    continue;
+                
+                e.level = Mathf.FloorToInt(e.level * AttackMultiplier);
+            }
+        }
 
         public override bool IsEnemyInRange(out IDamageable target)
         {
@@ -28,7 +41,9 @@ namespace Code
         public override void Perform()
         {
             if (IsEnemyInRange(out IDamageable target))
-                target.TakeDamage(damage, effects);
+            {
+                target.TakeDamage(Mathf.FloorToInt(damage * AttackMultiplier), effects);
+            }
         }
 
         private void OnDrawGizmos()

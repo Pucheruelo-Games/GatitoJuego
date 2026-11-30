@@ -298,9 +298,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Code.ExplosiveAttack
   <TargetTag>k__BackingField: 1
   direction: {x: 0, y: 0}
-  damage: 953494
+  damage: 100
   origin: {fileID: 3844687826637745156}
   range: 2
   ExplosionRadius: 2
   Particles:
   - {fileID: 993292525647164708}
+  selfDestruct: 0

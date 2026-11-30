@@ -290,9 +290,13 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Code.ShootAttack
   <TargetTag>k__BackingField: 1
-  projectile: {fileID: 2121697921538561138, guid: 2dbf12b6f7d013b4887ff5843152122a, type: 3}
+  damage: 15
+  velocity: 6
+  range: 10
+  effects: []
   direction: {x: 0, y: 1}
   origin: {fileID: 874792310514442902}
+  projectile: {fileID: 2121697921538561138, guid: 2dbf12b6f7d013b4887ff5843152122a, type: 3}
   Particles: []
 --- !u!95 &-6952334376709490956
 Animator:

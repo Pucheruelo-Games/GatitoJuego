@@ -9,24 +9,36 @@ namespace Code
     {
         [SerializeField] private int length = 0;
         private HashSet<IDamageable> _damagedTargets;
-        public void OnInit()
+        protected override void OnInit()
         {
-            if (length > 0) StartCoroutine(Laser());
             _damagedTargets = new HashSet<IDamageable>();
+            if (length > 0) StartCoroutine(Laser());
         }
-        
+
+        public void LaserTrailInit(int damage, float velocity, float range, 
+            Effect[] effects, Vector2 initialPosition, Vector2 direction, AttackTag targetTag, 
+            HashSet<IDamageable> damagedTargets)
+        {
+            Damage = damage;
+            Velocity = velocity;
+            Range = range;
+            Effects = effects;
+            InitialPosition = initialPosition;
+            Direction = direction;
+            TargetTag = targetTag;
+            if (direction.y < 0) Visuals.eulerAngles = new Vector3(0, 0, 180);
+            _damagedTargets = damagedTargets;
+        }
         
         private IEnumerator Laser()
         {
-            HashSet<IDamageable> damagedTargets = new HashSet<IDamageable>();
             for (int i = 0; i < length; i++)
             {
                 var newProjectile = Instantiate(this);
                 newProjectile.transform.position = InitialPosition;
-                newProjectile._damagedTargets = _damagedTargets;
+                newProjectile.LaserTrailInit(Damage, Velocity, Range, Effects, InitialPosition, Direction, TargetTag, _damagedTargets);
                 yield return new WaitForSeconds(0.1f);
             }
-            
         }
 
         private void FixedUpdate()

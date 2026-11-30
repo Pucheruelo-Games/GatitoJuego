@@ -7,7 +7,13 @@ using static UnityEngine.InputSystem.LowLevel.InputStateHistory;
 public class MoneyGenerator : Attack
 {
     [SerializeField] int coinsGenerated;
+    [SerializeField] private int maxCoinsGenerated;
     [SerializeField] private GameObject coinsPref;
+
+    public override void Init(float multiplier)
+    {
+        AttackMultiplier = multiplier;
+    }
 
     public override bool IsEnemyInRange(out IDamageable target)
     {
@@ -17,7 +23,11 @@ public class MoneyGenerator : Attack
 
     public override void Perform()
     {
-        GameManager.Instance.Coins += coinsGenerated;
+        int newCoins = Mathf.FloorToInt(coinsGenerated * AttackMultiplier);
+        if (newCoins > maxCoinsGenerated) newCoins = maxCoinsGenerated;
+        
+        GameManager.Instance.Coins += newCoins;
+        
         if (coinsPref)
         {
             GameObject coin = Instantiate(coinsPref, transform.position, Quaternion.identity);
@@ -25,7 +35,7 @@ public class MoneyGenerator : Attack
             {
                 rbC.AddForceY(2.5f, ForceMode2D.Impulse);
             }
-            coin.GetComponentInChildren<TextMeshPro>().text = "+" + coinsGenerated;
+            coin.GetComponentInChildren<TextMeshPro>().text = "+" + newCoins;
             Destroy(coin, 0.5f);
         }
     }

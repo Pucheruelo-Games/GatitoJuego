@@ -11,6 +11,7 @@ namespace Code
         public abstract bool IsEnemyInRange(out IDamageable target);
         public bool IsEnemyInRange() => IsEnemyInRange(out IDamageable target);
         public abstract void Perform();
-        
+        public abstract void Init(float multiplier);
+
     }
 }

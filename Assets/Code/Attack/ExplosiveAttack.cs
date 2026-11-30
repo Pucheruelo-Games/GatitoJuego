@@ -16,7 +16,11 @@ namespace Code
         [SerializeField] protected VisualEffect[] Particles;
         [SerializeField] private bool selfDestruct = false;
 
-        
+        public override void Init(float multiplier)
+        {
+            AttackMultiplier = multiplier;
+        }
+
         public override bool IsEnemyInRange(out IDamageable target)
         {
             foreach (var hit in Physics2D.RaycastAll(origin.position, direction, range))
@@ -37,8 +41,7 @@ namespace Code
             {
                 if (hit.TryGetComponent(out IDamageable damageable) && damageable.AttackTag == TargetTag)
                 {
-                    damageable.TakeDamage(damage);
-
+                    damageable.TakeDamage(Mathf.FloorToInt(damage * AttackMultiplier));
                 }
             }
             if (Particles.Length > 0)

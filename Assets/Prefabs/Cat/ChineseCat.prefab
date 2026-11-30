@@ -315,7 +315,7 @@ MonoBehaviour:
   direction: {x: 0, y: 1}
   damage: 25
   origin: {fileID: 874792310514442902}
-  range: 0.5
+  range: 0.7
   effects:
   - effectType: 0
     duration: 0

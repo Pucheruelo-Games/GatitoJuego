@@ -31,7 +31,7 @@ namespace Code
         private void Awake()
         {
             health *= (1f + (0.035f * (GameManager.Instance.Round-1)));
-            attack.AttackMultiplier *= (1f + (0.035f * (GameManager.Instance.Round - 1)));
+            if (attack) attack.Init((1f + (0.035f * (GameManager.Instance.Round - 1))));
         }
         public void TakeDamage(int damage, Effect[] effects = null)
         {

@@ -80,6 +80,7 @@ MonoBehaviour:
   ExplosionRadius: 1
   Particles:
   - {fileID: 6172421979793030814}
+  selfDestruct: 1
 --- !u!61 &347784072850423495
 BoxCollider2D:
   m_ObjectHideFlags: 0

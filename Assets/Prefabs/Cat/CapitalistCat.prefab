@@ -409,6 +409,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MoneyGenerator
   <TargetTag>k__BackingField: 1
   coinsGenerated: 1
+  maxCoinsGenerated: 6
   coinsPref: {fileID: 4947939586947902568, guid: 5b71be405ff9f7945a5ccc07fb0d7de2, type: 3}
 --- !u!95 &5134586798086261417
 Animator:

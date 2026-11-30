@@ -304,8 +304,8 @@ GameObject:
   - component: {fileID: 874792310514442902}
   - component: {fileID: 8655387335933335661}
   - component: {fileID: 7898750176576649046}
-  - component: {fileID: 2447016817747894938}
   - component: {fileID: -5460361636522822911}
+  - component: {fileID: 7313838219642391611}
   m_Layer: 8
   m_Name: NyanCat
   m_TagString: Gato
@@ -345,7 +345,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Gato
   health: 35
   attackSpeed: 4
-  attack: {fileID: 2447016817747894938}
+  attack: {fileID: 7313838219642391611}
   animator: {fileID: -5460361636522822911}
   Particles:
   - {fileID: 1914253504250044538}
@@ -395,23 +395,6 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 1, y: 1}
   m_EdgeRadius: 0
---- !u!114 &2447016817747894938
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6547297762886524317}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: ad1930ed61051e543b75e3556df3216f, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Code.LaserAttack
-  <TargetTag>k__BackingField: 1
-  projectile: {fileID: 9183445921403438452, guid: d6778b4d4d289bb4a92bbf6386ab97f5, type: 3}
-  direction: {x: 0, y: 1}
-  origin: {fileID: 874792310514442902}
-  length: 5
 --- !u!95 &-5460361636522822911
 Animator:
   serializedVersion: 7
@@ -434,3 +417,24 @@ Animator:
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
   m_WriteDefaultValuesOnDisable: 0
+--- !u!114 &7313838219642391611
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6547297762886524317}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7fe41a242d6e4d4f999230035818beca, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Code.ShootAttack
+  <TargetTag>k__BackingField: 1
+  damage: 4
+  velocity: 5
+  range: 10
+  effects: []
+  direction: {x: 0, y: 1}
+  origin: {fileID: 874792310514442902}
+  projectile: {fileID: 9183445921403438452, guid: d6778b4d4d289bb4a92bbf6386ab97f5, type: 3}
+  Particles: []

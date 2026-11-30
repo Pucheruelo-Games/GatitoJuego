@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.VFX;
 
@@ -10,10 +11,22 @@ namespace Code
         [SerializeField] private float range;
         [SerializeField] private Effect[] effects;
         [SerializeField] private Vector2 direction;
-        [SerializeField] private AttackTag targetTag;
         [SerializeField] private Transform origin;
         [SerializeField] private Projectile projectile;
         [SerializeField] protected VisualEffect[] Particles;
+        private bool effectsInit = false;
+
+        public override void Init(float multiplier)
+        {
+            AttackMultiplier = multiplier;
+            foreach (Effect e in effects)
+            {
+                if (e.effectType != EffectType.Poison) 
+                    continue;
+                
+                e.level = Mathf.FloorToInt(e.level * AttackMultiplier);
+            }
+        }
 
         public override bool IsEnemyInRange(out IDamageable target)
         {
@@ -33,12 +46,14 @@ namespace Code
         {
             var newProjectile = Instantiate(projectile);
             newProjectile.transform.position = origin.position;
-            newProjectile.Init(damage, velocity, range, effects, origin.position, direction, targetTag);
+            
+            newProjectile.Init(Mathf.FloorToInt(damage * AttackMultiplier), velocity, range, effects, origin.position, direction, TargetTag);
             if (Particles.Length > 0) Particles[0].Play();
         }
         
         private void OnDrawGizmos()
         {
+            if (!origin) return;
             Gizmos.color = Color.red;
             Gizmos.DrawRay(origin.position, direction * range);
         }

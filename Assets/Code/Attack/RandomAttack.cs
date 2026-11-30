@@ -7,45 +7,61 @@ using Random = UnityEngine.Random;
 
 public class RandomAttack : Attack
 {
-    [SerializeField] private Attack[] attacks;
-    [SerializeField] private Vector2 direction;
-    [SerializeField] private Transform origin;
-    [SerializeField] protected VisualEffect[] Particles;
+    [SerializeField] private AttackEntry[] attacks;
+    private Attack _currentAttack = null;
+
+    public override void Init(float multiplier)
+    {
+        AttackMultiplier = multiplier;
+        foreach (AttackEntry a in attacks)
+        {
+            a.attack.Init(multiplier);
+        }
+    }
+    
+    public Attack GetRandomAttack()
+    {
+        float totalChance = 0f;
+
+        foreach (AttackEntry ae in attacks)
+        {
+            totalChance += ae.chance;
+        }
+            
+        if (totalChance <= 0f) return attacks[0].attack;
+            
+        float random = UnityEngine.Random.Range(0f, totalChance);
+
+        foreach (AttackEntry ae in attacks)
+        {
+            random -= ae.chance;
+
+            if (random <= 0f) return ae.attack;
+        }
+            
+        return attacks[0].attack;
+    }
 
     public override bool IsEnemyInRange(out IDamageable target)
     {
-        foreach (var hit in Physics2D.RaycastAll(origin.position, direction, 15))
-        {
-            if (hit.collider.TryGetComponent(out IDamageable damageable) && damageable.AttackTag == TargetTag)
-            {
-                target = damageable;
-                return true;
-            }
-        }
-        target = null;
-        return false;
+        if (!_currentAttack) _currentAttack = GetRandomAttack();
+        
+        return _currentAttack.IsEnemyInRange(out target);
     }
 
     public override void Perform()
     {
-        Projectile newProjectile = null;
-        int rand = Random.Range(0, 100);
-        if (rand <= 45) newProjectile = Instantiate(projectiles[0]);
-        else if(rand <=90) newProjectile = Instantiate(projectiles[1]);
-        else newProjectile = Instantiate(projectiles[2]);
-        if (newProjectile.TryGetComponent<BaseProjectile>(out var projectile))
-        {
-
-            projectile.transform.position = origin.position;
-            projectile.Init(direction, TargetTag);
-        }
-        if(newProjectile.TryGetComponent<LaserProjectile>(out var laser))
-        {
-            HashSet<IDamageable> damagedTargets = new HashSet<IDamageable>();
-            laser.transform.position = origin.position;
-            laser.Init(direction, TargetTag, damagedTargets);
-        }
+        if (!_currentAttack) _currentAttack = GetRandomAttack();
         
-        if (Particles.Length > 0) Particles[0].Play();
+        _currentAttack.Perform();
+
+        _currentAttack = null;
+    }
+
+    [Serializable]
+    private struct AttackEntry
+    {
+        [SerializeField] public Attack attack;
+        [SerializeField, Range(0f,100f)] public float chance;  
     }
 }

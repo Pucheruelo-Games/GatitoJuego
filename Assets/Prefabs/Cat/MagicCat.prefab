@@ -188,6 +188,9 @@ GameObject:
   - component: {fileID: 7898750176576649046}
   - component: {fileID: -6952334376709490956}
   - component: {fileID: 2872615775175554363}
+  - component: {fileID: 1543325515349623871}
+  - component: {fileID: -5041292838910288513}
+  - component: {fileID: 3223268792554490440}
   m_Layer: 8
   m_Name: MagicCat
   m_TagString: Gato
@@ -312,12 +315,84 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RandomAttack
   <TargetTag>k__BackingField: 1
-  projectiles:
-  - {fileID: 3783132196845721684, guid: d4eee92c529d478409c4cff4c36f3b99, type: 3}
-  - {fileID: 3783132196845721684, guid: 2727039933bdb034e9e56588e9e049a5, type: 3}
-  - {fileID: 3783132196845721684, guid: 23d05af58a243ba458abfa2816113316, type: 3}
+  attacks:
+  - attack: {fileID: 1543325515349623871}
+    chance: 40
+  - attack: {fileID: -5041292838910288513}
+    chance: 40
+  - attack: {fileID: 3223268792554490440}
+    chance: 20
+--- !u!114 &1543325515349623871
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6547297762886524317}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7fe41a242d6e4d4f999230035818beca, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Code.ShootAttack
+  <TargetTag>k__BackingField: 1
+  damage: 4
+  velocity: 6
+  range: 10
+  effects:
+  - effectType: 0
+    duration: 0
+    level: -1
+  - effectType: 1
+    duration: 1
+    level: 3
   direction: {x: 0, y: 1}
   origin: {fileID: 874792310514442902}
+  projectile: {fileID: 2121697921538561138, guid: d4eee92c529d478409c4cff4c36f3b99, type: 3}
+  Particles: []
+--- !u!114 &-5041292838910288513
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6547297762886524317}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7fe41a242d6e4d4f999230035818beca, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Code.ShootAttack
+  <TargetTag>k__BackingField: 1
+  damage: 8
+  velocity: 6
+  range: 10
+  effects:
+  - effectType: 0
+    duration: 0
+    level: 2
+  direction: {x: 0, y: 1}
+  origin: {fileID: 874792310514442902}
+  projectile: {fileID: 2121697921538561138, guid: 2727039933bdb034e9e56588e9e049a5, type: 3}
+  Particles: []
+--- !u!114 &3223268792554490440
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6547297762886524317}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7fe41a242d6e4d4f999230035818beca, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Code.ShootAttack
+  <TargetTag>k__BackingField: 1
+  damage: 15
+  velocity: 6
+  range: 10
+  effects: []
+  direction: {x: 0, y: 1}
+  origin: {fileID: 874792310514442902}
+  projectile: {fileID: 466257533250052388, guid: 23d05af58a243ba458abfa2816113316, type: 3}
   Particles: []
 --- !u!1 &8405911938608746286
 GameObject:

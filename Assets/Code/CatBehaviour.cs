@@ -40,8 +40,8 @@ namespace Code
                 Particles[0].Play();
             }
 
-            health = Mathf.CeilToInt(health * (1f + ((level - 1f) * 0.25f)));
-            attack.AttackMultiplier = 1f + ((level - 1f) * 0.25f);
+            health = Mathf.FloorToInt(health * (1f + ((level - 1f) * 0.25f)));
+            if (attack) attack.Init(1f + ((level - 1f) * 0.25f));
         }
 
         private void FixedUpdate()

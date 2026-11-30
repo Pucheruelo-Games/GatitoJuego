@@ -1,28 +1,28 @@
 {
     "Inventory": [
         {
-            "ID": 4,
-            "Level": 1
-        },
-        {
-            "ID": 2,
-            "Level": 3
-        },
-        {
-            "ID": 1,
-            "Level": 1
-        },
-        {
-            "ID": 5,
-            "Level": 1
-        },
-        {
             "ID": 6,
-            "Level": 1
+            "Level": 1000
+        },
+        {
+            "ID": 7,
+            "Level": 10
+        },
+        {
+            "ID": 8,
+            "Level": 10
+        },
+        {
+            "ID": 9,
+            "Level": 10
+        },
+        {
+            "ID": 10,
+            "Level": 10
         }
     ],
-    "Health": 0,
-    "Coins": 10,
-    "Round": 7,
-    "HighRound": 7
+    "Health": 1000,
+    "Coins": 637,
+    "Round": 20,
+    "HighRound": 20
 }

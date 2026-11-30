@@ -463,7 +463,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Gato
   health: 40
-  attackSpeed: 0.9
+  attackSpeed: 3
   attack: {fileID: 2645387813991624404}
   animator: {fileID: -7840255373206834356}
   Particles:
@@ -527,9 +527,19 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Code.ShootAttack
   <TargetTag>k__BackingField: 1
-  projectile: {fileID: 2121697921538561138, guid: c5d6e34331fccac46a98ee46a268c096, type: 3}
+  damage: 2
+  velocity: 3
+  range: 4
+  effects:
+  - effectType: 2
+    duration: 2
+    level: 3
+  - effectType: 0
+    duration: 0
+    level: 2
   direction: {x: 0, y: 1}
   origin: {fileID: 874792310514442902}
+  projectile: {fileID: 2121697921538561138, guid: c5d6e34331fccac46a98ee46a268c096, type: 3}
   Particles:
   - {fileID: 7457337853997429496}
 --- !u!95 &-7840255373206834356
