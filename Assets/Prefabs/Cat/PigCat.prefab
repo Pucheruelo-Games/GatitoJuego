@@ -532,7 +532,7 @@ MonoBehaviour:
   range: 4
   effects:
   - effectType: 2
-    duration: 2
+    duration: 3
     level: 3
   - effectType: 0
     duration: 0
